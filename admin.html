@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدير المنصة | إدارة الصيدليات</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+    --navy: #142c40;
+    --teal: #0e9f91;
+    --bg: #f3f6f9;
+    --white: #fff;
+    --red: #dc3545;
+    --text: #263746;
+    --muted: #718096;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button, input, select {
+    font-family: inherit;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+header h2 {
+    margin: 0;
+    font-size: 19px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 3px 15px #00000008;
+    margin-bottom: 20px;
+}
+
+h3 {
+    margin-top: 0;
+    color: var(--navy);
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce3ea;
+    border-radius: 8px;
+    margin: 8px 0 15px;
+    font-size: 14px;
+    background: white;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.primary {
+    background: var(--teal);
+    color: white;
+}
+
+.secondary {
+    background: #e8edf2;
+    color: var(--navy);
+}
+
+.danger {
+    background: #fdebed;
+    color: var(--red);
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.request {
+    border: 1px solid #e4eaf0;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 15px 0;
+}
+
+.request h4 {
+    color: var(--navy);
+    margin: 0 0 15px;
+    font-size: 17px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.detail {
+    background: #f7f9fb;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.detail strong {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#message {
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: none;
+    white-space: pre-wrap;
+}
+
+#message.error {
+    display: block;
+    background: #fdebed;
+    color: #b42332;
+}
+
+#message.success {
+    display: block;
+    background: #e5f7ef;
+    color: #16794b;
+}
+
+@media(max-width:600px) {
+    header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>إدارة منصة الصيدليات</h2>
+    <button id="logoutBtn" class="secondary hidden">
+        تسجيل الخروج
+    </button>
+</header>
+
+<div class="container">
+
+    <div id="message"></div>
+
+    <!-- LOGIN -->
+    <section id="loginSection" class="panel">
+        <h3>تسجيل دخول مدير المنصة</h3>
+
+        <form id="loginForm">
+            <label>البريد الإلكتروني</label>
+            <input
+                type="email"
+                id="email"
+                required
+                placeholder="admin@example.com"
+            >
+
+            <label>كلمة المرور</label>
+            <input
+                type="password"
+                id="password"
+                required
+                placeholder="كلمة المرور"
+            >
+
+            <button class="primary" type="submit" id="loginBtn">
+                تسجيل الدخول
+            </button>
+        </form>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardSection" class="hidden">
+
+        <div class="panel">
+            <h3>لوحة مدير المنصة</h3>
+            <p class="muted">
+                إدارة طلبات تسجيل الصيدليات ومراجعتها.
+            </p>
+
+            <button class="primary" id="refreshBtn">
+                تحديث الطلبات
+            </button>
+        </div>
+
+        <div class="panel">
+            <h3>طلبات تسجيل الصيدليات</h3>
+            <div id="requestsContainer">
+                جاري تحميل الطلبات...
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+/* =====================================
+   SUPABASE CONFIGURATION
+===================================== */
+
+const SUPABASE_URL = "ضع_رابط_مشروعك_هنا";
+const SUPABASE_ANON_KEY = "ضع_المفتاح_العام_هنا";
+
+const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+);
+
+
+/* =====================================
+   ELEMENTS
+===================================== */
+
+const loginSection = document.getElementById("loginSection");
+const dashboardSection = document.getElementById("dashboardSection");
+const loginForm = document.getElementById("loginForm");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const messageBox = document.getElementById("message");
+const requestsContainer = document.getElementById("requestsContainer");
+
+
+/* =====================================
+   HELPERS
+===================================== */
+
+function showMessage(message, type = "error") {
+    messageBox.textContent = message;
+    messageBox.className = type;
+}
+
+function clearMessage() {
+    messageBox.textContent = "";
+    messageBox.className = "";
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function showLogin() {
+    loginSection.classList.remove("hidden");
+    dashboardSection.classList.add("hidden");
+    logoutBtn.classList.add("hidden");
+}
+
+function showDashboard() {
+    loginSection.classList.add("hidden");
+    dashboardSection.classList.remove("hidden");
+    logoutBtn.classList.remove("hidden");
+}
+
+
+/* =====================================
+   VERIFY PLATFORM ADMIN
+===================================== */
+
+async function verifyAdmin() {
+    clearMessage();
+
+    const { data: { session }, error: sessionError } =
+        await client.auth.getSession();
+
+    if (sessionError) {
+        showLogin();
+        showMessage(sessionError.message);
+        return;
+    }
+
+    if (!session) {
+        showLogin();
+        return;
+    }
+
+    const { data, error } = await client.rpc(
+        "is_platform_admin"
+    );
+
+    if (error || data !== true) {
+        showLogin();
+        showMessage(
+            "هذا الحساب ليس لديه صلاحية مدير المنصة."
+        );
+        return;
+    }
+
+    showDashboard();
+    await loadRequests();
+}
+
+
+/* =====================================
+   LOGIN
+===================================== */
+
+loginForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    clearMessage();
+
+    loginBtn.disabled = true;
+    loginBtn.textContent = "جاري تسجيل الدخول...";
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { error } = await client.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    loginBtn.disabled = false;
+    loginBtn.textContent = "تسجيل الدخول";
+
+    if (error) {
+        showMessage("تعذر تسجيل الدخول: " + error.message);
+        return;
+    }
+
+    await verifyAdmin();
+});
+
+
+/* =====================================
+   LOGOUT
+===================================== */
+
+logoutBtn.addEventListener("click", async function() {
+    const { error } = await client.auth.signOut();
+
+    if (error) {
+        showMessage(error.message);
+        return;
+    }
+
+    showLogin();
+    clearMessage();
+});
+
+
+/* =====================================
+   LOAD REGISTRATION REQUESTS
+===================================== */
+
+async function loadRequests() {
+    requestsContainer.textContent = "جاري تحميل الطلبات...";
+
+    const { data, error } = await client
+        .from("pharmacy_registration_requests")
+        .select("*")
+        .eq("status", "pending")
+        .order("submitted_at", { ascending: false });
+
+    if (error) {
+        requestsContainer.textContent = "تعذر تحميل الطلبات.";
+        showMessage(error.message);
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        requestsContainer.textContent =
+            "لا توجد طلبات تسجيل معلقة حالياً.";
+        return;
+    }
+
+    requestsContainer.innerHTML = data.map(request => `
+        <article class="request">
+
+            <h4>${escapeHTML(request.pharmacy_name)}</h4>
+
+            <div class="details">
+
+                <div class="detail">
+                    <strong>اسم المالك</strong>
+                    ${escapeHTML(request.owner_name)}
+                </div>
+
+                <div class="detail">
+                    <strong>رقم الهاتف</strong>
+                    ${escapeHTML(request.phone)}
+                </div>
+
+                <div class="detail">
+                    <strong>البريد الإلكتروني</strong>
+                    ${escapeHTML(request.email || "غير محدد")}
+                </div>
+
+                <div class="detail">
+                    <strong>المحافظة</strong>
+                    ${escapeHTML(request.city || "غير محددة")}
+                </div>
+
+                <div class="detail">
+                    <strong>العنوان</strong>
+                    ${escapeHTML(request.address || "غير محدد")}
+                </div>
+
+                <div class="detail">
+                    <strong>رقم الإجازة</strong>
+                    ${escapeHTML(request.license_number || "غير محدد")}
+                </div>
+
+            </div>
+
+            <div class="actions">
+                <button
+                    class="primary"
+                    data-action="approve"
+                    data-id="${escapeHTML(request.id)}">
+                    الموافقة على الطلب
+                </button>
+
+                <button
+                    class="danger"
+                    data-action="reject"
+                    data-id="${escapeHTML(request.id)}">
+                    رفض الطلب
+                </button>
+            </div>
+
+        </article>
+    `).join("");
+}
+
+
+/* =====================================
+   LOAD PLANS
+===================================== */
+
+async function loadPlans() {
+    const { data, error } = await client
+        .from("plans")
+        .select("id,name,price_amount,currency,duration_days")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false });
+
+    if (error) {
+        throw new Error(error.message);
+    }
+
+    if (!data || data.length === 0) {
+        throw new Error("لا توجد خطط اشتراك فعالة.");
+    }
+
+    return data;
+}
+
+
+/* =====================================
+   APPROVE REQUEST
+===================================== */
+
+async function approveRequest(requestId) {
+    clearMessage();
+
+    try {
+        const plans = await loadPlans();
+
+        const options = plans.map((plan, index) =>
+            `${index + 1}. ${plan.name} - ` +
+            `${plan.price_amount} ${plan.currency} - ` +
+            `${plan.duration_days} يوم`
+        ).join("\n");
+
+        const choice = prompt(
+            "اختر رقم خطة الاشتراك:\n\n" + options
+        );
+
+        if (choice === null) return;
+
+        const index = Number(choice) - 1;
+
+        if (!Number.isInteger(index) || !plans[index]) {
+            showMessage("اختيار الخطة غير صحيح.");
+            return;
+        }
+
+        const selectedPlan = plans[index];
+
+        const confirmed = confirm(
+            "هل تريد الموافقة على الطلب وإنشاء الصيدلية؟"
+        );
+
+        if (!confirmed) return;
+
+        const { data, error } = await client.rpc(
+            "approve_pharmacy_registration",
+            {
+                p_request_id: requestId,
+                p_plan_id: selectedPlan.id
+            }
+        );
+
+        if (error) throw error;
+
+        showMessage(
+            data.message || "تمت الموافقة بنجاح.",
+            "success"
+        );
+
+        await loadRequests();
+
+    } catch (error) {
+        showMessage("تعذرت الموافقة: " + error.message);
+    }
+}
+
+
+/* =====================================
+   REJECT REQUEST
+===================================== */
+
+async function rejectRequest(requestId) {
+    clearMessage();
+
+    const reason = prompt("اكتب سبب رفض طلب الصيدلية:");
+
+    if (reason === null) return;
+
+    if (!reason.trim()) {
+        showMessage("يجب كتابة سبب الرفض.");
+        return;
+    }
+
+    const confirmed = confirm("هل أنت متأكد من رفض الطلب؟");
+
+    if (!confirmed) return;
+
+    const { data, error } = await client.rpc(
+        "reject_pharmacy_registration",
+        {
+            p_request_id: requestId,
+            p_reason: reason.trim()
+        }
+    );
+
+    if (error) {
+        showMessage("تعذر رفض الطلب: " + error.message);
+        return;
+    }
+
+    showMessage(
+        data.message || "تم رفض الطلب.",
+        "success"
+    );
+
+    await loadRequests();
+}
+
+
+/* =====================================
+   REQUEST BUTTON EVENTS
+===================================== */
+
+requestsContainer.addEventListener("click", async function(e) {
+    const button = e.target.closest("button[data-action]");
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const requestId = button.dataset.id;
+
+    button.disabled = true;
+
+    if (action === "approve") {
+        await approveRequest(requestId);
+    } else if (action === "reject") {
+        await rejectRequest(requestId);
+    }
+
+    button.disabled = false;
+});
+
+
+/* =====================================
+   REFRESH
+===================================== */
+
+document.getElementById("refreshBtn")
+.addEventListener("click", loadRequests);
+
+
+/* =====================================
+   AUTH SESSION
+===================================== */
+
+client.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+        showLogin();
+        return;
+    }
+
+    if (event === "SIGNED_IN") {
+        setTimeout(() => verifyAdmin(), 0);
+    }
+});
+
+
+/* =====================================
+   START
+===================================== */
+
+verifyAdmin();
+
+</script>
+
+</body>
+</html>
