@@ -801,6 +801,476 @@ h1 {
   .pay-method {flex:1}
   .primary-btn {width:100%}
 }
+
+  
+/* ===== PHARMADOL COLORFUL REDESIGN ===== */
+
+:root {
+  --bg: #f2f5fa;
+  --surface: #ffffff;
+  --text: #192f46;
+  --muted: #78899b;
+  --line: #e5eaf1;
+  --primary: #1769aa;
+  --primary-soft: #e8f2fc;
+  --blue: #397ed0;
+  --gold: #d79528;
+  --red: #dc5964;
+  --shadow: 0 4px 14px rgba(27, 51, 79, .07);
+}
+
+body {
+  background: #f2f5fa;
+  color: var(--text);
+}
+
+.sidebar {
+  background: #172d46;
+  border-left: 0;
+}
+
+.brand {
+  border-bottom: 1px solid #ffffff18;
+}
+
+.brand-name {
+  color: white;
+}
+
+.brand-sub,
+.nav-label {
+  color: #a9bbce;
+}
+
+.brand-mark {
+  background: linear-gradient(145deg, #35a6d9, #1769aa);
+  border-radius: 12px;
+}
+
+.nav-item {
+  color: #d0dbe7;
+}
+
+.nav-item:hover {
+  background: #ffffff12;
+  color: white;
+}
+
+.nav-item.active {
+  background: #1769aa;
+  color: white;
+  box-shadow: 0 4px 12px #0c1d3260;
+}
+
+.sidebar-foot {
+  border-top: 1px solid #ffffff18;
+  color: white;
+}
+
+.profile-role {
+  color: #a9bbce;
+}
+
+.avatar {
+  background: #28628f;
+  color: white;
+}
+
+.topbar {
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-title {
+  color: #183b5b;
+  font-size: 20px;
+}
+
+.icon-btn {
+  background: #f1f6fb;
+  border: 1px solid #e0eaf4;
+  color: #286b9f;
+}
+
+.status {
+  background: #e4f7ed;
+  color: #18834e;
+  font-weight: 600;
+}
+
+.content {
+  padding-top: 25px;
+}
+
+.welcome h1 {
+  color: #183b5b;
+}
+
+.date-pill {
+  background: #e9f3fc;
+  border-color: #d9e9f8;
+  color: #286b9f;
+}
+
+.card {
+  border: 1px solid #e5eaf1;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.stat {
+  position: relative;
+  overflow: hidden;
+  padding: 17px;
+  border-top: 3px solid var(--accent, #397ed0);
+}
+
+.stat:nth-child(1) { --accent: #168b70; }
+.stat:nth-child(2) { --accent: #397ed0; }
+.stat:nth-child(3) { --accent: #d79528; }
+.stat:nth-child(4) { --accent: #dc5964; }
+.stat:nth-child(5) { --accent: #168b70; }
+.stat:nth-child(6) { --accent: #7959c7; }
+.stat:nth-child(7) { --accent: #d79528; }
+.stat:nth-child(8) { --accent: #dc5964; }
+
+.stat-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+.ic-green {
+  background: #dff5eb;
+  color: #168b70;
+}
+
+.ic-blue {
+  background: #e2efff;
+  color: #397ed0;
+}
+
+.ic-gold {
+  background: #fff1d8;
+  color: #c18420;
+}
+
+.ic-red {
+  background: #ffe7e9;
+  color: #dc5964;
+}
+
+.stat-label {
+  color: #697d91;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: #183b5b;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.stat-foot {
+  color: #168b70;
+  font-weight: 500;
+}
+
+.tag {
+  background: #e4f5ec;
+  color: #168451;
+  font-weight: 600;
+}
+
+.panel-title {
+  color: #183b5b;
+  font-size: 15px;
+}
+
+.quick {
+  background: #f8fbff;
+  border-color: #e3ebf5;
+  transition: .2s;
+}
+
+.quick:hover {
+  background: #eaf4ff;
+  border-color: #9cc8ef;
+}
+
+.quick-icon {
+  background: #dceeff;
+  color: #2676b8;
+}
+
+.quick:nth-child(2) .quick-icon {
+  background: #e2f6eb;
+  color: #168b70;
+}
+
+.quick:nth-child(3) .quick-icon {
+  background: #fff1d8;
+  color: #c18420;
+}
+
+.quick:nth-child(4) .quick-icon {
+  background: #f0e9ff;
+  color: #7959c7;
+}
+
+.chart-line {
+  stroke: #287bc0;
+}
+
+.chart-grid {
+  stroke: #e8edf4;
+}
+
+.table th {
+  background: #f5f8fc;
+  color: #627990;
+}
+
+.table td {
+  color: #354c63;
+}
+
+.cashier-search {
+  border: 2px solid #c9dff2;
+  background: white;
+}
+
+.cashier-search:focus-within {
+  border-color: #397ed0;
+}
+
+.results-panel,
+.invoice-panel {
+  border-top: 3px solid #397ed0;
+}
+
+.results-table th {
+  background: #eaf3fc;
+  color: #286b9f;
+}
+
+.add-btn {
+  background: #dff5eb;
+  color: #168b70;
+  font-weight: 700;
+}
+
+.add-btn:hover {
+  background: #168b70;
+  color: white;
+}
+
+.invoice-count {
+  background: #e8f2fc;
+  color: #286b9f;
+}
+
+.totals {
+  background: #f1f7fd;
+  border-color: #dce9f5;
+}
+
+.total-line.final {
+  border-color: #d6e4f1;
+}
+
+.total-line.final strong {
+  color: #1769aa;
+}
+
+.pay-method.selected {
+  background: #e1f0ff;
+  border: 1px solid #397ed0;
+  color: #1769aa;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #2585c8, #1769aa);
+  box-shadow: 0 4px 10px #1769aa30;
+}
+
+.primary-btn:hover {
+  background: #125b94;
+}
+
+.secondary-btn {
+  background: #f0f6fc;
+  color: #286b9f;
+  border-color: #d8e6f4;
+}
+
+.batch-option:has(input:checked) {
+  border-color: #397ed0;
+  background: #eff7ff;
+}
+
+.batch-option input {
+  accent-color: #1769aa;
+}
+
+/* تحسين عرض الهاتف */
+
+@media(max-width:700px) {
+  .topbar {
+    background: #173651;
+    color: white;
+    border-bottom: 0;
+  }
+
+  .page-title,
+  .breadcrumb {
+    color: white;
+  }
+
+  .icon-btn {
+    background: #ffffff18;
+    color: white;
+    border-color: #ffffff30;
+  }
+
+  .content {
+    padding: 17px 12px 25px;
+  }
+
+  .welcome {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .welcome h1 {
+    font-size: 20px;
+  }
+
+  .sub {
+    font-size: 11px;
+  }
+
+  .date-pill {
+    font-size: 10px;
+    padding: 8px;
+    max-width: 145px;
+    text-align: center;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat {
+    padding: 12px;
+    min-height: 145px;
+    border-radius: 13px;
+  }
+
+  .stat-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    margin-top: 10px;
+  }
+
+  .stat-value {
+    font-size: 19px;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-foot {
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .tag {
+    font-size: 9px;
+    padding: 4px 7px;
+  }
+
+  .dashboard-grid,
+  .lower-grid {
+    gap: 12px;
+  }
+
+  .panel {
+    padding: 13px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+  }
+
+  .quick-list {
+    gap: 8px;
+  }
+
+  .quick {
+    padding: 10px 7px;
+    gap: 7px;
+  }
+
+  .quick-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .quick strong {
+    font-size: 10px;
+  }
+
+  .quick small {
+    font-size: 9px;
+  }
+
+  .chart-wrap {
+    height: 175px;
+  }
+
+  .lower-grid {
+    margin-top: 12px;
+  }
+
+  .sidebar {
+    background: #172d46;
+  }
+
+  .nav-item {
+    color: #d0dbe7;
+  }
+
+  .nav-item.active {
+    background: #1769aa;
+    color: white;
+  }
+}
+
+/* الشاشات الصغيرة جداً */
+
+@media(max-width:380px) {
+  .stat {
+    padding: 10px;
+    min-height: 138px;
+  }
+
+  .stat-value {
+    font-size: 17px;
+  }
+
+  .date-pill {
+    max-width: 125px;
+  }
+}
+
 </style>
 </head>
 
