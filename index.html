@@ -1902,7 +1902,6 @@ body {
 /* بيانات المنتجات التجريبية */
 
 const products = [
-
   {
     id:1,
     name:"Panadol Extra",
@@ -1916,7 +1915,6 @@ const products = [
       {no:"P-24112",expiry:"2028-02",qty:80,cost:3300}
     ]
   },
-
   {
     id:2,
     name:"Augmentin",
@@ -1930,7 +1928,6 @@ const products = [
       {no:"A-11048",expiry:"2028-01",qty:25,cost:8700}
     ]
   },
-
   {
     id:3,
     name:"Vitamin C",
@@ -1943,7 +1940,6 @@ const products = [
       {no:"V-5502",expiry:"2027-11",qty:80,cost:5000}
     ]
   },
-
   {
     id:4,
     name:"Brufen",
@@ -1956,7 +1952,6 @@ const products = [
       {no:"B-2207",expiry:"2027-09",qty:63,cost:2500}
     ]
   }
-
 ];
 
 let invoice = [];
@@ -1968,48 +1963,50 @@ const fmt = n =>
   Math.round(n).toLocaleString("en-US")+" د.ع";
 
 
-/* عرض المنتجات */
+/* عرض نتائج البحث */
 
-function renderProducts(filter="") {
+function renderProducts(filter = "") {
+
+  const search = filter.trim().toLowerCase();
+
+  const resultsPanel = document.querySelector(".results-panel");
+  const resultCount = document.getElementById("resultCount");
+  const productResults = document.getElementById("productResults");
+
+  // لا تظهر الأدوية قبل كتابة شيء في البحث
+  if (!search) {
+    resultsPanel.style.display = "none";
+    productResults.innerHTML = "";
+    resultCount.textContent = "ابدأ بالبحث";
+    return;
+  }
 
   const list = products.filter(p =>
     (p.name+" "+p.generic+" "+p.company)
       .toLowerCase()
-      .includes(filter.toLowerCase())
+      .includes(search)
   );
 
-  document.getElementById("resultCount").textContent =
-    list.length+" منتجات";
+  resultsPanel.style.display = "block";
+  resultCount.textContent = list.length+" منتجات";
 
-  document.getElementById("productResults").innerHTML =
+  productResults.innerHTML =
     list.map(p => `
-
       <tr>
-
         <td>
           <div class="product-name">${p.name}</div>
           <div class="product-meta">${p.generic}</div>
         </td>
-
         <td>${p.company}</td>
         <td>${p.form}</td>
-
         <td>${p.price.toLocaleString("en-US")} د.ع</td>
-
         <td>${p.stock}</td>
-
         <td>
-          <button
-            class="add-btn"
-            onclick="openBatch(${p.id})"
-          >+</button>
+          <button class="add-btn" onclick="openBatch(${p.id})">+</button>
         </td>
-
       </tr>
-
     `).join("") ||
     '<tr><td colspan="6" class="empty">لا توجد نتائج مطابقة</td></tr>';
-
 }
 
 
@@ -2029,9 +2026,7 @@ function openBatch(id) {
 
   document.getElementById("batchOptions").innerHTML =
     validBatches.map((b,i)=>`
-
       <label class="batch-option">
-
         <input
           type="radio"
           name="batch"
@@ -2039,28 +2034,20 @@ function openBatch(id) {
           ${i===0?"checked":""}
           onchange="selectedBatch=${b.index}"
         >
-
         <span class="batch-info">
-
           <strong>تشغيلة ${b.no}</strong>
-
           <small>
             الانتهاء: ${b.expiry}
             · المتوفر: ${b.qty}
             · سعر الشراء: ${b.cost.toLocaleString("en-US")} د.ع
           </small>
-
         </span>
-
         <span class="tag">صالحة</span>
-
       </label>
-
     `).join("") ||
     '<div class="empty">لا توجد تشغيلات صالحة متاحة لهذا المنتج.</div>';
 
   document.getElementById("batchModal").classList.add("show");
-
 }
 
 
@@ -2083,42 +2070,32 @@ document.getElementById("confirmBatch").onclick = () => {
   );
 
   if (existing) {
-
     if (existing.qty >= b.qty) {
       alert("الكمية المتاحة في التشغيلة غير كافية.");
       return;
     }
-
     existing.qty++;
-
   } else {
-
     invoice.push({
-
       id:pendingProduct.id,
       name:pendingProduct.name,
       batch:b.no,
       price:pendingProduct.price,
       qty:1,
       available:b.qty
-
     });
-
   }
 
-  document.getElementById("batchModal")
-    .classList.remove("show");
+  document.getElementById("batchModal").classList.remove("show");
 
   renderInvoice();
-
 };
 
 
 /* إلغاء نافذة التشغيلات */
 
 document.getElementById("cancelBatch").onclick = () => {
-  document.getElementById("batchModal")
-    .classList.remove("show");
+  document.getElementById("batchModal").classList.remove("show");
 };
 
 
@@ -2132,17 +2109,13 @@ function renderInvoice() {
     invoice.length+" منتجات";
 
   if (!invoice.length) {
-
     host.innerHTML = `
       <div class="empty">
         لم تتم إضافة منتجات بعد — ابحث عن دواء من الأعلى
       </div>
     `;
-
   } else {
-
     host.innerHTML = `
-
       <div class="invoice-row head">
         <span>المنتج / التشغيلة</span>
         <span>الكمية</span>
@@ -2152,41 +2125,25 @@ function renderInvoice() {
       </div>
 
       ${invoice.map((it,i)=>`
-
         <div class="invoice-row">
-
           <span>
             <strong>${it.name}</strong>
             <div class="product-meta">${it.batch}</div>
           </span>
 
           <span class="qty-control">
-
             <button onclick="changeQty(${i},-1)">−</button>
-
             <b>${it.qty}</b>
-
             <button onclick="changeQty(${i},1)">+</button>
-
           </span>
 
           <span>${it.price.toLocaleString("en-US")}</span>
+          <strong>${(it.price*it.qty).toLocaleString("en-US")}</strong>
 
-          <strong>
-            ${(it.price*it.qty).toLocaleString("en-US")}
-          </strong>
-
-          <button
-            class="remove"
-            onclick="removeItem(${i})"
-          >×</button>
-
+          <button class="remove" onclick="removeItem(${i})">×</button>
         </div>
-
       `).join("")}
-
     `;
-
   }
 
   const subtotal = invoice.reduce(
@@ -2198,12 +2155,10 @@ function renderInvoice() {
     Math.max(0,+document.getElementById("discount").value||0)
   );
 
-  document.getElementById("subtotal").textContent =
-    fmt(subtotal);
+  document.getElementById("subtotal").textContent = fmt(subtotal);
 
   document.getElementById("grandTotal").textContent =
     fmt(subtotal*(1-discount/100));
-
 }
 
 
@@ -2219,20 +2174,15 @@ function changeQty(i,d) {
   }
 
   item.qty = Math.max(1,item.qty+d);
-
   renderInvoice();
-
 }
 
 
-/* حذف منتج من الفاتورة */
+/* حذف منتج */
 
 function removeItem(i) {
-
   invoice.splice(i,1);
-
   renderInvoice();
-
 }
 
 
@@ -2254,22 +2204,17 @@ document.getElementById("discount")
 
 document.querySelectorAll(".pay-method")
   .forEach(btn => {
-
     btn.onclick = () => {
-
       document.querySelectorAll(".pay-method")
         .forEach(x=>x.classList.remove("selected"));
 
       btn.classList.add("selected");
-
       paymentMethod = btn.dataset.method;
-
     };
-
   });
 
 
-/* إتمام البيع - تجريبي فقط */
+/* إتمام البيع - تجريبي */
 
 document.getElementById("checkout").onclick = () => {
 
@@ -2278,10 +2223,7 @@ document.getElementById("checkout").onclick = () => {
     return;
   }
 
-  alert(
-    "هذه واجهة تجريبية فقط. لم يتم حفظ عملية بيع حقيقية."
-  );
-
+  alert("هذه واجهة تجريبية فقط. لم يتم حفظ عملية بيع حقيقية.");
 };
 
 
@@ -2297,9 +2239,10 @@ document.getElementById("newInvoice").onclick = () => {
   invoice = [];
 
   document.getElementById("discount").value = 0;
+  document.getElementById("productSearch").value = "";
 
+  renderProducts("");
   renderInvoice();
-
 };
 
 
@@ -2319,9 +2262,7 @@ function go(page) {
     `.nav-item[data-page="${page}"] .nav-text`
   );
 
-  const title = active
-    ? active.textContent
-    : "لوحة التحكم";
+  const title = active ? active.textContent : "لوحة التحكم";
 
   document.getElementById("topTitle").textContent = title;
   document.getElementById("crumb").textContent = title;
@@ -2330,49 +2271,34 @@ function go(page) {
     .classList.remove("mobile-open");
 
   window.scrollTo({top:0,behavior:"smooth"});
-
 }
 
 
 /* أحداث القائمة */
 
 document.querySelectorAll(".nav-item").forEach(a => {
-
   a.onclick = e => {
-
     e.preventDefault();
-
     go(a.dataset.page);
-
   };
-
 });
 
-
 document.querySelectorAll("[data-go]").forEach(b => {
-
   b.onclick = () => go(b.dataset.go);
-
 });
 
 
 /* طي القائمة */
 
 document.getElementById("collapseBtn").onclick = () => {
-
-  document.getElementById("app")
-    .classList.toggle("collapsed");
-
+  document.getElementById("app").classList.toggle("collapsed");
 };
 
 
 /* قائمة الهاتف */
 
 document.getElementById("mobileMenu").onclick = () => {
-
-  document.getElementById("sidebar")
-    .classList.toggle("mobile-open");
-
+  document.getElementById("sidebar").classList.toggle("mobile-open");
 };
 
 
@@ -2389,7 +2315,7 @@ document.getElementById("today").textContent =
 
 /* التشغيل الأول */
 
-renderProducts();
+renderProducts("");
 renderInvoice();
 
 </script>
