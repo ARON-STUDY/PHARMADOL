@@ -2127,44 +2127,156 @@ body {
 </section>
 
 <section class="page" id="staff">
+
+  
+<section class="page" id="products">
+
   <div class="welcome">
     <div>
-      <h1>الموظفون والصلاحيات</h1>
-      <div class="sub">إدارة المستخدمين وصلاحياتهم</div>
+      <h1>المنتجات والأدوية</h1>
+      <div class="sub">إدارة بيانات الأدوية ووحدات التعبئة والبيع</div>
     </div>
+    <div class="date-pill" id="productsCount">0 منتج</div>
   </div>
+
+  <div class="card product-form">
+
+    <div class="panel-head">
+      <div class="panel-title" id="productFormTitle">إضافة منتج جديد</div>
+      <span class="tag">بيانات المنتج</span>
+    </div>
+
+    <div class="form-section-title">المعلومات الأساسية</div>
+
+    <div class="product-fields">
+
+      <div class="product-field">
+        <label>اسم الدواء *</label>
+        <input id="pName" placeholder="مثال: Panadol Extra">
+      </div>
+
+      <div class="product-field">
+        <label>الاسم العلمي</label>
+        <input id="pGeneric" placeholder="الاسم العلمي">
+      </div>
+
+      <div class="product-field">
+        <label>الشركة المصنعة</label>
+        <input id="pCompany" placeholder="اسم الشركة">
+      </div>
+
+      <div class="product-field">
+        <label>التصنيف</label>
+        <input id="pCategory" placeholder="مثال: مسكنات">
+      </div>
+
+      <div class="product-field">
+        <label>الشكل الصيدلاني *</label>
+        <select id="pForm">
+          <option value="">اختر الشكل الصيدلاني</option>
+          <option>أقراص</option>
+          <option>كبسولات</option>
+          <option>شراب</option>
+          <option>أمبولات</option>
+          <option>حقن</option>
+          <option>كريم</option>
+          <option>مرهم</option>
+          <option>قطرات</option>
+          <option>بخاخ</option>
+          <option>أكياس</option>
+          <option>تحاميل</option>
+          <option>أخرى</option>
+        </select>
+      </div>
+
+      <div class="product-field">
+        <label>الباركود</label>
+        <input id="pBarcode" placeholder="رقم الباركود">
+      </div>
+
+    </div>
+
+    <div class="units-section">
+
+      <div class="form-section-title">وحدات التعبئة والبيع</div>
+
+      <div class="units-help">
+        حدد وحدة التخزين الأساسية، ثم أضف مستويات التعبئة حسب المنتج.
+        معامل التحويل يعني عدد وحدات التخزين الأساسية داخل وحدة التعبئة.
+        مثال: الشريط يحتوي 10 حبات، والعلبة تحتوي 10 أشرطة؛ معامل العلبة 100.
+      </div>
+
+      <div class="unit-editor">
+
+        <div class="unit-editor-head">
+          <span>اسم الوحدة</span>
+          <span>عدد وحدات التخزين داخلها</span>
+          <span>وحدة التخزين</span>
+          <span>تفعيل البيع والسعر</span>
+          <span></span>
+        </div>
+
+        <div id="unitRows"></div>
+
+      </div>
+
+      <div class="units-actions">
+        <button type="button" class="secondary-btn" id="addUnitBtn">
+          ＋ إضافة مستوى تعبئة
+        </button>
+        <span class="base-unit-note" id="baseUnitNote">
+          وحدة التخزين الأساسية: —
+        </span>
+      </div>
+
+    </div>
+
+    <div class="product-form-actions">
+      <button type="button" class="secondary-btn" id="resetProductForm">إلغاء</button>
+      <button type="button" class="primary-btn" id="saveProduct">حفظ المنتج</button>
+    </div>
+
+  </div>
+
   <div class="card panel">
-    <div class="empty">واجهة الموظفين قيد التطوير.</div>
+
+    <div class="panel-head">
+      <div>
+        <div class="panel-title">دليل المنتجات</div>
+        <div class="panel-note">جميع المنتجات المسجلة في الصيدلية</div>
+      </div>
+      <span class="product-count" id="productTableCount">0 منتج</span>
+    </div>
+
+    <div class="products-toolbar">
+      <input
+        class="products-search"
+        id="productsSearch"
+        placeholder="⌕ ابحث باسم الدواء أو الشركة أو الباركود..."
+      >
+    </div>
+
+    <div class="products-table-wrap">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>اسم المنتج</th>
+            <th>الشركة</th>
+            <th>التصنيف</th>
+            <th>الشكل</th>
+            <th>وحدة التخزين</th>
+            <th>وحدات البيع</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="managedProductsRows"></tbody>
+      </table>
+    </div>
+
   </div>
+
 </section>
 
-<section class="page" id="patients">
-  <div class="welcome">
-    <div>
-      <h1>المرضى والوصفات</h1>
-      <div class="sub">بيانات المرضى والوصفات الطبية</div>
-    </div>
-  </div>
-  <div class="card panel">
-    <div class="empty">واجهة المرضى والوصفات قيد التطوير.</div>
-  </div>
-</section>
-
-<section class="page" id="settings">
-  <div class="welcome">
-    <div>
-      <h1>الإعدادات</h1>
-      <div class="sub">تخصيص النظام والصيدلية</div>
-    </div>
-  </div>
-  <div class="card panel">
-    <div class="empty">واجهة الإعدادات قيد التطوير.</div>
-  </div>
-</section>
-
-</div>
-</main>
-</div>
 
 <!-- نافذة اختيار التشغيلة -->
 
