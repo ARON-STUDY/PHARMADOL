@@ -2723,6 +2723,381 @@ renderProducts("");
 renderInvoice();
 
 </script>
+  
+/* ==========================================
+   PHARMADOL - PRODUCTS MANAGEMENT
+   ========================================== */
+
+const PRODUCT_STORAGE_KEY = "pharmadol_products_v1";
+
+let managedProducts = [];
+
+try {
+  managedProducts = JSON.parse(
+    localStorage.getItem(PRODUCT_STORAGE_KEY) || "[]"
+  );
+  if (!Array.isArray(managedProducts)) managedProducts = [];
+} catch {
+  managedProducts = [];
+}
+
+let editingProductId = null;
+let productUnitCounter = 0;
+
+function saveProductsLocally() {
+  localStorage.setItem(
+    PRODUCT_STORAGE_KEY,
+    JSON.stringify(managedProducts)
+  );
+}
+
+function productEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+/* إنشاء مستوى تعبئة */
+
+function addProductUnit(unit = {}) {
+
+  const host = document.getElementById("unitRows");
+  const id = ++productUnitCounter;
+
+  const row = document.createElement("div");
+  row.className = "unit-editor-row";
+  row.dataset.unitId = id;
+
+  row.innerHTML = `
+    <div class="product-field">
+      <label>اسم الوحدة</label>
+      <input class="unit-name" placeholder="مثال: شريط"
+        value="${productEscape(unit.name || "")}">
+    </div>
+
+    <div class="product-field">
+      <label>معامل التحويل</label>
+      <input class="unit-factor" type="number" min="1" step="1"
+        placeholder="مثال: 10"
+        value="${unit.factor ?? 1}">
+    </div>
+
+    <div class="product-field">
+      <label>التخزين الأساسي</label>
+      <span class="base-unit-note unit-base-label">—</span>
+    </div>
+
+    <div class="product-field">
+      <label>البيع والسعر</label>
+      <label class="unit-checkbox">
+        <input type="checkbox" class="unit-enabled"
+          ${unit.enabled ? "checked" : ""}>
+        للبيع
+      </label>
+      <input class="unit-price" type="number" min="0" step="1"
+        placeholder="سعر البيع"
+        value="${unit.price ?? ""}"
+        ${unit.enabled ? "" : "disabled"}>
+    </div>
+
+    <button type="button" class="unit-delete" title="حذف المستوى">×</button>
+  `;
+
+  host.appendChild(row);
+
+  const checkbox = row.querySelector(".unit-enabled");
+  const price = row.querySelector(".unit-price");
+
+  checkbox.addEventListener("change", () => {
+    price.disabled = !checkbox.checked;
+    if (!checkbox.checked) price.value = "";
+  });
+
+  row.querySelector(".unit-delete").addEventListener("click", () => {
+    row.remove();
+    updateBaseUnitLabels();
+  });
+
+  updateBaseUnitLabels();
+}
+
+/* قراءة الوحدات من النموذج */
+
+function readProductUnits() {
+
+  const rows = [...document.querySelectorAll("#unitRows .unit-editor-row")];
+
+  return rows.map(row => ({
+    name: row.querySelector(".unit-name").value.trim(),
+    factor: Number(row.querySelector(".unit-factor").value),
+    enabled: row.querySelector(".unit-enabled").checked,
+    price: Number(row.querySelector(".unit-price").value)
+  }));
+}
+
+/* وحدة التخزين الأساسية هي أصغر وحدة معاملها 1 */
+
+function updateBaseUnitLabels() {
+
+  const units = readProductUnits();
+  const base = units.find(u => u.name && u.factor === 1);
+  const name = base ? base.name : "غير محددة";
+
+  document.getElementById("baseUnitNote").textContent =
+    "وحدة التخزين الأساسية: " + name;
+
+  document.querySelectorAll(".unit-base-label").forEach(label => {
+    label.textContent = name;
+  });
+}
+
+/* تفريغ النموذج */
+
+function resetProductForm() {
+
+  editingProductId = null;
+
+  [
+    "pName",
+    "pGeneric",
+    "pCompany",
+    "pCategory",
+    "pBarcode"
+  ].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+
+  document.getElementById("pForm").value = "";
+
+  document.getElementById("unitRows").innerHTML = "";
+
+  addProductUnit({
+    name:"حبة",
+    factor:1,
+    enabled:true,
+    price:0
+  });
+
+  document.getElementById("productFormTitle").textContent =
+    "إضافة منتج جديد";
+
+  document.getElementById("saveProduct").textContent =
+    "حفظ المنتج";
+}
+
+/* حفظ منتج */
+
+function saveManagedProduct() {
+
+  const name = document.getElementById("pName").value.trim();
+  const form = document.getElementById("pForm").value;
+
+  const units = readProductUnits();
+
+  if (!name || !form) {
+    alert("يرجى إدخال اسم الدواء والشكل الصيدلاني.");
+    return;
+  }
+
+  if (!units.length) {
+    alert("أضف وحدة تخزين أساسية واحدة على الأقل.");
+    return;
+  }
+
+  if (units.some(u => !u.name || !Number.isInteger(u.factor) || u.factor < 1)) {
+    alert("تحقق من أسماء الوحدات ومعاملات التحويل. يجب أن تكون أعداداً صحيحة أكبر من صفر.");
+    return;
+  }
+
+  const baseUnits = units.filter(u => u.factor === 1);
+
+  if (baseUnits.length !== 1) {
+    alert("يجب تحديد وحدة تخزين أساسية واحدة فقط، ومعامل تحويلها 1.");
+    return;
+  }
+
+  const unitNames = units.map(u => u.name.toLowerCase());
+
+  if (new Set(unitNames).size !== unitNames.length) {
+    alert("لا يمكن تكرار اسم الوحدة داخل المنتج نفسه.");
+    return;
+  }
+
+  const enabledUnits = units.filter(u => u.enabled);
+
+  if (!enabledUnits.length) {
+    alert("فعّل وحدة بيع واحدة على الأقل.");
+    return;
+  }
+
+  if (enabledUnits.some(u => !Number.isFinite(u.price) || u.price <= 0)) {
+    alert("أدخل سعراً صحيحاً لكل وحدة بيع مفعّلة.");
+    return;
+  }
+
+  const product = {
+    id: editingProductId || Date.now(),
+    name,
+    generic:document.getElementById("pGeneric").value.trim(),
+    company:document.getElementById("pCompany").value.trim(),
+    category:document.getElementById("pCategory").value.trim(),
+    form,
+    barcode:document.getElementById("pBarcode").value.trim(),
+    baseUnit:baseUnits[0].name,
+    units
+  };
+
+  if (editingProductId) {
+    const index = managedProducts.findIndex(p => p.id === editingProductId);
+    if (index !== -1) managedProducts[index] = product;
+  } else {
+    managedProducts.push(product);
+  }
+
+  saveProductsLocally();
+  renderManagedProducts();
+  resetProductForm();
+
+  alert("تم حفظ بيانات المنتج بنجاح.");
+}
+
+/* عرض جدول المنتجات */
+
+function renderManagedProducts() {
+
+  const search = document.getElementById("productsSearch")
+    .value.trim().toLowerCase();
+
+  const list = managedProducts.filter(p =>
+    [
+      p.name,
+      p.generic,
+      p.company,
+      p.category,
+      p.form,
+      p.barcode
+    ].join(" ").toLowerCase().includes(search)
+  );
+
+  document.getElementById("productsCount").textContent =
+    managedProducts.length + " منتج";
+
+  document.getElementById("productTableCount").textContent =
+    list.length + " منتج";
+
+  const host = document.getElementById("managedProductsRows");
+
+  if (!list.length) {
+    host.innerHTML = `
+      <tr>
+        <td colspan="7">
+          <div class="product-empty">
+            ${managedProducts.length
+              ? "لا توجد منتجات مطابقة للبحث."
+              : "لا توجد منتجات مسجلة. ابدأ بإضافة أول دواء."}
+          </div>
+        </td>
+      </tr>`;
+    return;
+  }
+
+  host.innerHTML = list.map(p => {
+
+    const salesUnits = p.units.filter(u => u.enabled);
+
+    return `
+      <tr>
+        <td>
+          <strong>${productEscape(p.name)}</strong>
+          <div class="product-meta">${productEscape(p.generic)}</div>
+        </td>
+        <td>${productEscape(p.company || "—")}</td>
+        <td>${productEscape(p.category || "—")}</td>
+        <td>${productEscape(p.form)}</td>
+        <td>${productEscape(p.baseUnit)}</td>
+        <td>${salesUnits.length} وحدات</td>
+        <td>
+          <div class="product-actions">
+            <button class="product-action"
+              onclick="editManagedProduct(${p.id})">تعديل</button>
+            <button class="product-action delete"
+              onclick="deleteManagedProduct(${p.id})">حذف</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+/* تعديل منتج */
+
+function editManagedProduct(id) {
+
+  const p = managedProducts.find(x => x.id === id);
+  if (!p) return;
+
+  editingProductId = id;
+
+  document.getElementById("pName").value = p.name;
+  document.getElementById("pGeneric").value = p.generic || "";
+  document.getElementById("pCompany").value = p.company || "";
+  document.getElementById("pCategory").value = p.category || "";
+  document.getElementById("pForm").value = p.form;
+  document.getElementById("pBarcode").value = p.barcode || "";
+
+  document.getElementById("unitRows").innerHTML = "";
+
+  p.units.forEach(unit => addProductUnit(unit));
+
+  document.getElementById("productFormTitle").textContent =
+    "تعديل بيانات المنتج";
+
+  document.getElementById("saveProduct").textContent =
+    "حفظ التعديلات";
+
+  document.getElementById("products").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+/* حذف منتج */
+
+function deleteManagedProduct(id) {
+
+  const p = managedProducts.find(x => x.id === id);
+  if (!p) return;
+
+  if (!confirm("هل تريد حذف المنتج " + p.name + "؟")) return;
+
+  managedProducts = managedProducts.filter(x => x.id !== id);
+
+  saveProductsLocally();
+  renderManagedProducts();
+
+  if (editingProductId === id) resetProductForm();
+}
+
+/* ربط الأحداث */
+
+document.getElementById("addUnitBtn").addEventListener("click", () => {
+  addProductUnit();
+});
+
+document.getElementById("saveProduct").addEventListener("click", saveManagedProduct);
+
+document.getElementById("resetProductForm").addEventListener("click", resetProductForm);
+
+document.getElementById("productsSearch").addEventListener("input", renderManagedProducts);
+
+/* التشغيل الأول */
+
+resetProductForm();
+renderManagedProducts();
 
 </body>
 </html>
